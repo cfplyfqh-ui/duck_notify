@@ -3,7 +3,15 @@ export const clientScript = `
   var form = document.querySelector('form[data-channel-form]');
   if (form) {
     var select = form.querySelector('select[name="type"]');
-    var sync = function () { form.setAttribute('data-type', select.value); };
+    var sync = function () {
+      var type = select.value;
+      form.setAttribute('data-type', type);
+      form.querySelectorAll('[data-for]').forEach(function (el) {
+        var on = el.getAttribute('data-for') === type;
+        el.hidden = !on;
+        el.disabled = !on;
+      });
+    };
     select.addEventListener('change', sync);
     sync();
   }

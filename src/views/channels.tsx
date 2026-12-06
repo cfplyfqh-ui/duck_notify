@@ -63,100 +63,101 @@ function SecretHint(props: { hint: string | null; type: ChannelType; current: Ch
   return <p class="hint muted small">{props.hint}。留空表示不修改。</p>;
 }
 
+function TypeSection(props: { type: ChannelType; current: ChannelType; children: any }) {
+  const active = props.current === props.type;
+  return (
+    <fieldset class="channel-fields" data-for={props.type} hidden={!active} disabled={!active}>
+      <div class="fields">{props.children}</div>
+    </fieldset>
+  );
+}
+
 function TypeFields(props: { values: ChannelFormValues; secretHint: string | null; secretType: ChannelType | null }) {
   const values = props.values;
   return (
     <>
-      <div data-for="bark">
-        <div class="fields">
-          <label>
-            Bark 服务器
-            <input type="url" name="bark_server" value={values.bark_server} />
-          </label>
-          <p class="hint muted small">生产环境由 Cloudflare 访问该地址，需要公网可到达。官方服务保持默认即可。</p>
-          <label>
-            Device Key
-            <input type="text" name="device_key" value={values.device_key} autocomplete="off" spellcheck={false} />
-          </label>
-          <SecretHint hint={props.secretHint} type="bark" current={props.secretType} />
-          <label>
-            sound
-            <input type="text" name="sound" value={values.sound} />
-          </label>
-          <label>
-            group
-            <input type="text" name="bark_group" value={values.bark_group} />
-          </label>
-          <label>
-            icon
-            <input type="text" name="icon" value={values.icon} />
-          </label>
-        </div>
-      </div>
-      <div data-for="telegram">
-        <div class="fields">
-          <label>
-            Bot Token
-            <input type="text" name="bot_token" value={values.bot_token} autocomplete="off" spellcheck={false} />
-          </label>
-          <SecretHint hint={props.secretHint} type="telegram" current={props.secretType} />
-          <label>
-            Chat ID
-            <input type="text" name="chat_id" value={values.chat_id} />
-          </label>
-          <p class="hint muted small">数字 ID，或 @ 开头的用户名。给机器人发过消息后，可以用 getUpdates 查看。</p>
-          <label>
-            文本格式
-            <select name="parse_mode">
-              <option value="" selected={values.parse_mode === ''}>
-                纯文本
-              </option>
-              <option value="HTML" selected={values.parse_mode === 'HTML'}>
-                HTML
-              </option>
-              <option value="Markdown" selected={values.parse_mode === 'Markdown'}>
-                Markdown
-              </option>
-            </select>
-          </label>
-          <label>
-            message_thread_id
-            <input type="text" name="message_thread_id" value={values.message_thread_id} />
-          </label>
-        </div>
-      </div>
-      <div data-for="chanify">
-        <div class="fields">
-          <label>
-            Chanify 服务器
-            <input type="url" name="chanify_server" value={values.chanify_server} />
-          </label>
-          <p class="hint muted small">自建服务填你的服务器地址，不要带 /v1。官方服务保持默认。</p>
-          <label>
-            Token
-            <input type="text" name="chanify_token" value={values.chanify_token} autocomplete="off" spellcheck={false} />
-          </label>
-          <SecretHint hint={props.secretHint} type="chanify" current={props.secretType} />
-        </div>
-      </div>
-      <div data-for="gotify">
-        <div class="fields">
-          <label>
-            Gotify 服务器
-            <input type="url" name="gotify_server" value={values.gotify_server} placeholder="https://gotify.example.com" />
-          </label>
-          <p class="hint muted small">iGotify 连到同一台 Gotify 就能收到。填写服务器地址和应用令牌。</p>
-          <label>
-            App Token
-            <input type="text" name="gotify_token" value={values.gotify_token} autocomplete="off" spellcheck={false} />
-          </label>
-          <SecretHint hint={props.secretHint} type="gotify" current={props.secretType} />
-          <label>
-            priority（0-10）
-            <input type="number" name="priority" min="0" max="10" value={values.priority} />
-          </label>
-        </div>
-      </div>
+      <TypeSection type="bark" current={values.type}>
+        <label>
+          Bark 服务器
+          <input type="url" name="bark_server" value={values.bark_server} />
+        </label>
+        <p class="hint muted small">生产环境由 Cloudflare 访问该地址，需要公网可到达。官方服务保持默认即可。</p>
+        <label>
+          设备密钥
+          <input type="text" name="device_key" value={values.device_key} autocomplete="off" spellcheck={false} />
+        </label>
+        <SecretHint hint={props.secretHint} type="bark" current={props.secretType} />
+        <label>
+          提示音（可选）
+          <input type="text" name="sound" value={values.sound} />
+        </label>
+        <label>
+          分组（可选）
+          <input type="text" name="bark_group" value={values.bark_group} />
+        </label>
+        <label>
+          图标（可选）
+          <input type="text" name="icon" value={values.icon} />
+        </label>
+      </TypeSection>
+      <TypeSection type="telegram" current={values.type}>
+        <label>
+          机器人 Token
+          <input type="text" name="bot_token" value={values.bot_token} autocomplete="off" spellcheck={false} />
+        </label>
+        <SecretHint hint={props.secretHint} type="telegram" current={props.secretType} />
+        <label>
+          聊天 ID
+          <input type="text" name="chat_id" value={values.chat_id} />
+        </label>
+        <p class="hint muted small">数字 ID，或 @ 开头的用户名。给机器人发过消息后，可以用 getUpdates 查看。</p>
+        <label>
+          文本格式
+          <select name="parse_mode">
+            <option value="" selected={values.parse_mode === ''}>
+              纯文本
+            </option>
+            <option value="HTML" selected={values.parse_mode === 'HTML'}>
+              HTML
+            </option>
+            <option value="Markdown" selected={values.parse_mode === 'Markdown'}>
+              Markdown
+            </option>
+          </select>
+        </label>
+        <label>
+          话题 ID（可选）
+          <input type="text" name="message_thread_id" value={values.message_thread_id} />
+        </label>
+      </TypeSection>
+      <TypeSection type="chanify" current={values.type}>
+        <label>
+          Chanify 服务器
+          <input type="url" name="chanify_server" value={values.chanify_server} />
+        </label>
+        <p class="hint muted small">自建服务填你的服务器地址，不要带 /v1。官方服务保持默认。</p>
+        <label>
+          Token
+          <input type="text" name="chanify_token" value={values.chanify_token} autocomplete="off" spellcheck={false} />
+        </label>
+        <SecretHint hint={props.secretHint} type="chanify" current={props.secretType} />
+      </TypeSection>
+      <TypeSection type="gotify" current={values.type}>
+        <label>
+          Gotify 服务器
+          <input type="url" name="gotify_server" value={values.gotify_server} placeholder="https://gotify.example.com" />
+        </label>
+        <p class="hint muted small">iGotify 连到同一台 Gotify 就能收到。填写服务器地址和应用令牌。</p>
+        <label>
+          应用令牌
+          <input type="text" name="gotify_token" value={values.gotify_token} autocomplete="off" spellcheck={false} />
+        </label>
+        <SecretHint hint={props.secretHint} type="gotify" current={props.secretType} />
+        <label>
+          优先级（0-10）
+          <input type="number" name="priority" min="0" max="10" value={values.priority} />
+        </label>
+      </TypeSection>
     </>
   );
 }
@@ -186,10 +187,6 @@ export function ChannelFormPage(props: {
       <form class="panel fields" method="post" action={props.action} data-channel-form data-type={props.values.type}>
         <Csrf token={props.csrf} />
         <label>
-          名称
-          <input type="text" name="name" value={props.values.name} required maxlength={50} />
-        </label>
-        <label>
           类型
           <select name="type">
             {(Object.keys(CHANNEL_LABEL) as ChannelType[]).map((type) => (
@@ -198,6 +195,11 @@ export function ChannelFormPage(props: {
               </option>
             ))}
           </select>
+        </label>
+        <p class="hint muted small">先选择渠道类型。下面只显示这种渠道需要填写的内容。</p>
+        <label>
+          名称
+          <input type="text" name="name" value={props.values.name} required maxlength={50} />
         </label>
         <TypeFields values={props.values} secretHint={props.secretHint} secretType={props.secretType} />
         <label class="check">

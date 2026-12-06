@@ -88,10 +88,12 @@ button, .button {
 .hint { margin: 0; }
 .channels { display: grid; gap: 8px; }
 .pager { display: flex; gap: 12px; align-items: center; }
-form[data-type="bark"] [data-for]:not([data-for="bark"]),
-form[data-type="telegram"] [data-for]:not([data-for="telegram"]),
-form[data-type="chanify"] [data-for]:not([data-for="chanify"]),
-form[data-type="gotify"] [data-for]:not([data-for="gotify"]) { display: none; }
+[hidden] { display: none !important; }
+fieldset.channel-fields { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+form[data-type=bark] [data-for]:not([data-for=bark]),
+form[data-type=telegram] [data-for]:not([data-for=telegram]),
+form[data-type=chanify] [data-for]:not([data-for=chanify]),
+form[data-type=gotify] [data-for]:not([data-for=gotify]) { display: none; }
 .doc h2 { margin-top: 8px; }
 .doc pre, .doc .code { white-space: pre-wrap; word-break: break-word; }
 .split { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 8px; }
