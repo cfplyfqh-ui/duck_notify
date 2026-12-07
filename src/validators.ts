@@ -72,6 +72,12 @@ export function field(form: FormData, name: string): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+// Chanify / Gotify tokens are a single credential. Copying them often inserts a line break,
+// a non-breaking space, or a zero-width character that the input does not visibly show.
+function compactCredential(value: string): string {
+  return value.replace(/[\s\u200b-\u200d\u2060\ufeff\u180e]/g, '');
+}
+
 export function missingSecrets(env: {
   ADMIN_PASSWORD?: string;
   SESSION_SECRET?: string;
@@ -198,9 +204,9 @@ export function valuesFromForm(form: FormData): ChannelFormValues {
     parse_mode: field(form, 'parse_mode'),
     message_thread_id: field(form, 'message_thread_id'),
     chanify_server: field(form, 'chanify_server') || 'https://api.chanify.net',
-    chanify_token: field(form, 'chanify_token'),
+    chanify_token: compactCredential(field(form, 'chanify_token')),
     gotify_server: field(form, 'gotify_server'),
-    gotify_token: field(form, 'gotify_token'),
+    gotify_token: compactCredential(field(form, 'gotify_token')),
     priority: field(form, 'priority') || '5',
   });
 }
@@ -339,7 +345,7 @@ export function parseChannelForm(
       sameType,
     );
     if (typeof token !== 'string') return { ok: false, error: '请填写 Chanify token', values };
-    if (token.length > 200 || /\s/.test(token)) return { ok: false, error: 'Chanify token 不能包含空白', values };
+    if (token.length > 1024) return { ok: false, error: 'Chanify token 过长', values };
     return {
       ok: true,
       name,
@@ -358,7 +364,7 @@ export function parseChannelForm(
     sameType,
   );
   if (typeof token !== 'string') return { ok: false, error: '请填写 Gotify App Token', values };
-  if (token.length > 200 || /\s/.test(token)) return { ok: false, error: 'Gotify App Token 不能包含空白', values };
+  if (token.length > 1024) return { ok: false, error: 'Gotify App Token 过长', values };
   if (!/^\d+$/.test(values.priority)) return { ok: false, error: 'priority 需要是 0 到 10 的整数', values };
   const priority = Number(values.priority);
   if (priority > 10) return { ok: false, error: 'priority 需要是 0 到 10 的整数', values };
